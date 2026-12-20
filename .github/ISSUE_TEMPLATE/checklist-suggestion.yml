@@ -1,0 +1,38 @@
+name: Checklist suggestion
+description: Propose a new check, or a change to an existing one, in the VideoRouteAudit Checklist.
+title: "[Checklist] "
+labels: ["checklist"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of suggestion
+      options:
+        - New check
+        - Change or clarify an existing check
+        - A check that does not hold in my setting
+        - audit_gain.py or agent skill
+    validations:
+      required: true
+  - type: input
+    id: check
+    attributes:
+      label: Which check (number), if any
+      placeholder: "e.g. 3"
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggestion
+      description: What should change, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Example or evidence
+      description: An experiment, paper, or failure case where this mattered. Task and item count help.
+  - type: input
+    id: credit
+    attributes:
+      label: Name for the acknowledgement (optional)
+      description: Accepted suggestions are credited in CHANGELOG.md.

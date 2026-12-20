@@ -23,18 +23,18 @@ time and measure what actually changes.
 | **F2** | Three of four matched contrasts are **1.6–3.8× larger** on the commonly used `n=200` subsets and the fourth (planner vs. always-inject ASR) reverses sign. Resampling 200-item subsets from the full-bucket predictions flips the sign of the full-bucket effect in **35.8%** of draws. The minimum detectable effect at `n=200` is **8.3–10.4 pt** — larger than the 1–5 pt gains this literature reports. |
 | **F3** | Routing gains are domain-, protocol- and model-dependent. The pooled cascade+ASR gain (+4.7 pt on the three `n=200` development subsets) shrinks to +1.6 pt outside the development prefix, and the published anomaly-domain "+ASR" arms injected nothing. With transcripts, where the ASR block sits in the prompt changes its sign (XD-Violence −10.0 pt appended, 0.0 before the question; UCF-Crime −13.0 pt either way; Video-MME +4 pt when placed first, post hoc, unadjusted). Swapping the answering model gives the largest contrast on MUSIC-AVQA (+15.1 pt), but the same audio-visual expert with its soundtrack silenced keeps 92% of it: mostly a model swap. |
 
-### Audit your own comparison
+### VideoRouteAudit Checklist
 
-Before crediting a gain to a new selector, retrieval step, prompt or router:
+Six checks to run before crediting a gain to a new selector, injected evidence, prompt or router:
 
 1. Change one decision, and list what else still differs.
-2. Use a paired test on the full item set (exact McNemar and a paired interval).
-3. Know the smallest effect your item count can detect (8–10 pt at `n=200` here).
-4. To claim "no difference", test equivalence; a non-significant p-value is not enough.
-5. Check that each arm really ran its intervention (count injected items, confirm each tool ran).
-6. Separate a better model from a better mechanism (same model, mechanism removed).
+2. Paired test on the full set (exact McNemar and a paired interval).
+3. Know your detectable effect (8–10 pt at `n=200` here).
+4. Use equivalence to claim "same"; a non-significant p-value is not enough.
+5. Check each arm really ran (count injected items, confirm each tool ran).
+6. Separate model from mechanism (same model, mechanism removed).
 
-The full checklist, with the paper's example for each step and the function that implements it, is in [`docs/AUDIT_PROTOCOL.md`](docs/AUDIT_PROTOCOL.md).
+[`CHECKLIST.md`](CHECKLIST.md) gives the paper's example for each check, four further checks, and `audit_gain.py`, which runs the statistical checks on your own two prediction files. Suggestions are welcome as [issues](https://github.com/mikeslin-ir/long-video-qa-audit/issues/new?template=checklist-suggestion.yml).
 
 ### The audit at a glance
 
@@ -105,6 +105,9 @@ for the paper's main result.
 ## Repository layout
 
 ```
+CHECKLIST.md          VideoRouteAudit Checklist v1.0 (versions in CHANGELOG.md)
+audit_gain.py         Runs the checklist's statistical checks on your own two prediction files
+agent-skills/         The checklist as a SKILL.md for coding agents
 audit_predictions.py  Loads per-item outcomes (raw run directories or the shipped package)
 audit_stats.py        Paired statistics shared by the analysis scripts (McNemar, bootstrap, TOST)
 data_paths.py         Dataset-root resolution (LONG_VIDEO_QA_DATA_ROOT)
@@ -126,7 +129,7 @@ temporal_nms.py     Temporal suppression selector
 scripts/            Runnable entry points + analysis
   paper_runs/       Paper experiment drivers (see reproduction notes below)
 tests/              CPU unit tests (no GPU, no raw outputs needed)
-.github/            CI: tests + offline replay of the paper's statistics
+.github/            CI: tests + offline replay of the paper's statistics; checklist issue template
 requirements.txt    Pinned GPU environment;  requirements-test.txt: CPU tests only
 docs/               System overview, runbook, procedural-memory semantics, release checklist
 figures/            Paper figures + their build scripts
@@ -158,7 +161,7 @@ python scripts/run_one.py --video clip.mp4 --question "What is the man in the re
 |---|---|
 | [`docs/USAGE.md`](docs/USAGE.md) | Benchmark runner, cascade and planner, reproducing the paper runs, analysis scripts, tests, figure inventory |
 | [`docs/SETUP.md`](docs/SETUP.md) | Environment, model weights, datasets, optional API keys |
-| [`docs/AUDIT_PROTOCOL.md`](docs/AUDIT_PROTOCOL.md) | Checklist for auditing a reported gain in your own paired comparison, with the function that implements each step |
+| [`CHECKLIST.md`](CHECKLIST.md) | VideoRouteAudit Checklist v1.0: checks for your own paired comparison, with `audit_gain.py` |
 | [`docs/CAVEATS.md`](docs/CAVEATS.md) | What the audit does and does not establish; read before citing a number |
 | [`docs/SYSTEM_OVERVIEW.md`](docs/SYSTEM_OVERVIEW.md), [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Architecture and operations |
 | [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) | Publication readiness and outstanding artifacts |
@@ -189,5 +192,6 @@ button (configured by [`CITATION.cff`](CITATION.cff)).
 
 ## License
 
-Released under the MIT License — see [`LICENSE`](LICENSE). Datasets and model
+Code is released under the MIT License — see [`LICENSE`](LICENSE). The text of
+[`CHECKLIST.md`](CHECKLIST.md) is licensed under CC BY 4.0. Datasets and model
 weights are governed by their own licenses.
