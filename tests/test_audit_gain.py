@@ -23,7 +23,7 @@ def test_worked_example_from_the_talk():
     assert r.delta == pytest.approx(3.5)
     assert r.p_mcnemar == pytest.approx(0.324, abs=1e-3)
     assert r.mde80 == pytest.approx(8.5, abs=0.1)
-    assert r.verdict.startswith("Not established")
+    assert r.verdict.startswith("Inconclusive")
 
 
 def test_arm_that_changed_nothing_is_flagged():
@@ -56,3 +56,16 @@ def test_cli_reads_jsonl_and_resamples_groups(tmp_path, capsys):
     assert code == 0
     assert out["clustered"] and out["n"] == 100
     assert out["delta"] == pytest.approx(8.0)
+
+
+@pytest.mark.parametrize("bad", ["A", "0.5", "", "2"])
+def test_ambiguous_correctness_is_an_error_not_a_zero(tmp_path, bad):
+    (tmp_path / "a.csv").write_text(f"id,correct\nq1,{bad}\nq2,1\n")
+    with pytest.raises(ValueError, match="not 0/1"):
+        ag.load(tmp_path / "a.csv", "id", "correct", None)
+
+
+def test_duplicate_ids_are_rejected(tmp_path):
+    (tmp_path / "a.csv").write_text("id,correct\nq1,1\nq1,0\n")
+    with pytest.raises(ValueError, match="duplicate id"):
+        ag.load(tmp_path / "a.csv", "id", "correct", None)

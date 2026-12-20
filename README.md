@@ -23,7 +23,7 @@ time and measure what actually changes.
 | **F2** | Three of four matched contrasts are **1.6–3.8× larger** on the commonly used `n=200` subsets and the fourth (planner vs. always-inject ASR) reverses sign. Resampling 200-item subsets from the full-bucket predictions flips the sign of the full-bucket effect in **35.8%** of draws. The minimum detectable effect at `n=200` is **8.3–10.4 pt** — larger than the 1–5 pt gains this literature reports. |
 | **F3** | Routing gains are domain-, protocol- and model-dependent. The pooled cascade+ASR gain (+4.7 pt on the three `n=200` development subsets) shrinks to +1.6 pt outside the development prefix, and the published anomaly-domain "+ASR" arms injected nothing. With transcripts, where the ASR block sits in the prompt changes its sign (XD-Violence −10.0 pt appended, 0.0 before the question; UCF-Crime −13.0 pt either way; Video-MME +4 pt when placed first, post hoc, unadjusted). Swapping the answering model gives the largest contrast on MUSIC-AVQA (+15.1 pt), but the same audio-visual expert with its soundtrack silenced keeps 92% of it: mostly a model swap. |
 
-### VideoRouteAudit Checklist
+### VideoRouteAudit Checklist: attributing reported gains in AI systems
 
 Six checks to run before crediting a gain to a new selector, injected evidence, prompt or router:
 

@@ -21,13 +21,13 @@ from scipy import stats
 
 from audit_stats import discordant, mcnemar_exact_p, paired_bootstrap_ci
 
-CHECKLIST_VERSION = "1.0"
+CHECKLIST_VERSION = "1.0.1"
 
 MANUAL_CHECKS = [
     ("1", "Change one decision", "List what still differs between the arms (candidate pool, anchors, development subset)."),
-    ("5", "Check each arm really ran", "How many items received the intervention? Did every planned tool run?"),
+    ("5", "Check each arm really ran", "Was the intervention executed, on how many items (coverage), and did every planned tool run? Cite logs."),
     ("6", "Separate model from mechanism", "If the variant also swaps the model, rerun that model with the mechanism removed."),
-    ("8", "Control placement and format", "Is the prompt layout fixed? Are placement variants labelled post hoc?"),
+    ("8", "Control placement and format", "Is the prompt layout fixed? Were placement variants planned in advance, or chosen after seeing results (then label them exploratory)?"),
     ("9", "Use a fair baseline", "Could the baseline be weak by construction (e.g. first frame instead of middle frame)?"),
     ("10", "Report scope", "What is reimplemented, chosen after seeing results, or untested?"),
 ]
@@ -56,23 +56,47 @@ class Report:
     verdict: str = ""
 
 
+TRUE = {"1", "1.0", "true", "yes", "y", "t", "correct"}
+FALSE = {"0", "0.0", "false", "no", "n", "f", "incorrect", "wrong"}
+
+
+def parse_correct(v, where: str) -> int:
+    """Accept only unambiguous 0/1 values; anything else is an error, never a silent 0."""
+    if isinstance(v, bool):
+        return int(v)
+    if isinstance(v, (int, float)) and v in (0, 1):
+        return int(v)
+    if isinstance(v, str) and v.strip().lower() in TRUE | FALSE:
+        return int(v.strip().lower() in TRUE)
+    raise ValueError(f"{where}: correctness value {v!r} is not 0/1 or true/false")
+
+
 def load(path: Path, id_col: str, correct_col: str, group_col: str | None) -> dict[str, tuple[int, str | None]]:
     if path.suffix in (".jsonl", ".json"):
         rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
     else:
         with open(path, newline="") as fh:
             rows = list(csv.DictReader(fh))
+    if not rows:
+        raise ValueError(f"{path}: no rows")
+    for col in filter(None, (id_col, correct_col, group_col)):
+        if col not in rows[0]:
+            raise ValueError(f"{path}: missing column {col!r} (found {sorted(rows[0])})")
     out = {}
-    for r in rows:
-        v = r[correct_col]
-        c = int(v) if not isinstance(v, str) else int(v.strip().lower() in ("1", "true", "yes", "1.0"))
-        out[str(r[id_col])] = (c, str(r[group_col]) if group_col else None)
+    for line, r in enumerate(rows, start=2 if path.suffix not in (".jsonl", ".json") else 1):
+        key = str(r[id_col])
+        if key in out:
+            raise ValueError(f"{path}: duplicate id {key!r} (row {line}); each item must appear once")
+        out[key] = (parse_correct(r[correct_col], f"{path} row {line}"), str(r[group_col]) if group_col else None)
     return out
 
 
 def pair(base: dict, variant: dict) -> tuple[np.ndarray, np.ndarray, list | None, int]:
     ids = sorted(set(base) & set(variant))
     dropped = len(set(base) ^ set(variant))
+    clash = [i for i in ids if base[i][1] != variant[i][1]]
+    if clash:
+        raise ValueError(f"{len(clash)} items have different groups in the two files, e.g. {clash[0]!r}")
     a = np.array([base[i][0] for i in ids], dtype=int)
     b = np.array([variant[i][0] for i in ids], dtype=int)
     groups = [base[i][1] for i in ids]
@@ -93,7 +117,11 @@ def cluster_bootstrap_ci(diff: np.ndarray, groups: list, reps: int, seed: int, l
 
 
 def mde_paired(a: np.ndarray, b: np.ndarray, power: float = 0.80, alpha: float = 0.05) -> float:
-    """Smallest paired difference (points) detectable at this n, from the observed discordance rate."""
+    """Smallest paired difference (points) detectable at this n, from the observed discordance rate.
+
+    This is a sensitivity analysis on the data at hand. For planning a new study, use an assumed
+    discordance rate instead of the observed one.
+    """
     gain, loss = discordant(a, b)
     q = max((gain + loss) / len(a), 1e-6)
     return float((stats.norm.ppf(1 - alpha / 2) + stats.norm.ppf(power)) * np.sqrt(q / len(a)) * 100.0)
@@ -101,7 +129,11 @@ def mde_paired(a: np.ndarray, b: np.ndarray, power: float = 0.80, alpha: float =
 
 def subset_stability(a: np.ndarray, b: np.ndarray, size: int, draws: int, seed: int) -> tuple[float | None, tuple[float, float]]:
     """Share of random size-item subsets whose effect has the opposite sign to the full set
-    (None when the full-set effect is exactly zero), and the central 95% range of subset effects."""
+    (None when the full-set effect is exactly zero), and the central 95% range of subset effects.
+
+    The rate is specific to this comparison, item set and subset size; it measures sensitivity to
+    sample selection and does not replace the paired test.
+    """
     rng = np.random.default_rng(seed)
     d = (b - a).astype(float)
     full = d.mean()
@@ -131,7 +163,7 @@ def audit(a, b, groups=None, margin: float = 5.0, subset: int | None = 200, draw
         r.subset = subset
         r.sign_flip_pct, r.subset_range95 = subset_stability(a, b, subset, draws, seed)
     if gain + loss == 0:
-        r.warnings.append("0 discordant items: the variant changed no answer. Check that its intervention ran (check 5).")
+        r.warnings.append("0 discordant items: the variant changed no answer. Verify from logs that the intervention was executed (check 5); identical outcomes alone do not show whether it ran.")
     if dropped:
         r.warnings.append(f"{dropped} items appear in only one file and were dropped; arms must share the item set (check 1).")
     if r.p_mcnemar < 0.05 and (r.ci95[0] > 0 or r.ci95[1] < 0):
@@ -139,9 +171,10 @@ def audit(a, b, groups=None, margin: float = 5.0, subset: int | None = 200, draw
     elif r.equivalent:
         r.verdict = f"Equivalent within ±{margin:g} pt: a larger effect is ruled out, a smaller one is not."
     elif abs(r.delta) < r.mde80:
-        r.verdict = f"Not established: {r.delta:+.1f} pt is below the {r.mde80:.1f} pt this n can detect. Neither a gain nor a null."
+        r.verdict = (f"Inconclusive: {r.delta:+.1f} pt is below the {r.mde80:.1f} pt this n can detect at 80% power. "
+                     "This is not evidence of no effect.")
     else:
-        r.verdict = "Not established, and not shown equivalent. More items are needed."
+        r.verdict = "Inconclusive: no difference established and equivalence not shown. More items are needed."
     return r
 
 
@@ -153,7 +186,7 @@ def format_report(r: Report) -> str:
              f"    variant-only right {r.gain}, baseline-only right {r.loss}",
              f"    delta {r.delta:+.1f} pt, 95% CI [{r.ci95[0]:+.1f}, {r.ci95[1]:+.1f}]"
              + (" (resampling groups)" if r.clustered else "") + f", exact McNemar p={r.p_mcnemar:.3g}",
-             "[3] minimum detectable effect (80% power, alpha 0.05)",
+             "[3] minimum detectable effect (80% power, alpha 0.05; sensitivity analysis from the observed discordance)",
              f"    {r.mde80:.1f} pt at n={r.n}",
              f"[4] equivalence within ±{r.margin:g} pt",
              f"    90% CI [{r.ci90[0]:+.1f}, {r.ci90[1]:+.1f}] -> {'equivalent' if r.equivalent else 'not shown'}"]
@@ -182,9 +215,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--json", action="store_true", help="print the report as JSON")
     args = ap.parse_args(argv)
-    base = load(args.baseline, args.id_col, args.correct_col, args.group_col)
-    variant = load(args.variant, args.id_col, args.correct_col, args.group_col)
-    a, b, groups, dropped = pair(base, variant)
+    try:
+        base = load(args.baseline, args.id_col, args.correct_col, args.group_col)
+        variant = load(args.variant, args.id_col, args.correct_col, args.group_col)
+        a, b, groups, dropped = pair(base, variant)
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     if len(a) == 0:
         print("no shared item ids", file=sys.stderr)
         return 2

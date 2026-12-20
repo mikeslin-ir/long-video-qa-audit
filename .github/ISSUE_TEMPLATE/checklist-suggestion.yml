@@ -1,5 +1,5 @@
 name: Checklist suggestion
-description: Propose a new check, or a change to an existing one, in the VideoRouteAudit Checklist.
+description: Propose a new check, a change to an existing one, or share a case study using the VideoRouteAudit Checklist.
 title: "[Checklist] "
 labels: ["checklist"]
 body:
@@ -11,6 +11,7 @@ body:
         - New check
         - Change or clarify an existing check
         - A check that does not hold in my setting
+        - Case study (I applied the checklist in another domain)
         - audit_gain.py or agent skill
     validations:
       required: true
