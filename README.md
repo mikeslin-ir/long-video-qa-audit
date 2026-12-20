@@ -145,6 +145,7 @@ python scripts/run_one.py --video clip.mp4 --question "What is the man in the re
 |---|---|
 | [`docs/USAGE.md`](docs/USAGE.md) | Benchmark runner, cascade and planner, reproducing the paper runs, analysis scripts, tests, figure inventory |
 | [`docs/SETUP.md`](docs/SETUP.md) | Environment, model weights, datasets, optional API keys |
+| [`docs/AUDIT_PROTOCOL.md`](docs/AUDIT_PROTOCOL.md) | Checklist for auditing a reported gain in your own paired comparison, with the function that implements each step |
 | [`docs/CAVEATS.md`](docs/CAVEATS.md) | What the audit does and does not establish; read before citing a number |
 | [`docs/SYSTEM_OVERVIEW.md`](docs/SYSTEM_OVERVIEW.md), [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Architecture and operations |
 | [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) | Publication readiness and outstanding artifacts |
