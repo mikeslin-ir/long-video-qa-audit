@@ -23,6 +23,19 @@ time and measure what actually changes.
 | **F2** | Three of four matched contrasts are **1.6–3.8× larger** on the commonly used `n=200` subsets and the fourth (planner vs. always-inject ASR) reverses sign. Resampling 200-item subsets from the full-bucket predictions flips the sign of the full-bucket effect in **35.8%** of draws. The minimum detectable effect at `n=200` is **8.3–10.4 pt** — larger than the 1–5 pt gains this literature reports. |
 | **F3** | Routing gains are domain-, protocol- and model-dependent. The pooled cascade+ASR gain (+4.7 pt on the three `n=200` development subsets) shrinks to +1.6 pt outside the development prefix, and the published anomaly-domain "+ASR" arms injected nothing. With transcripts, where the ASR block sits in the prompt changes its sign (XD-Violence −10.0 pt appended, 0.0 before the question; UCF-Crime −13.0 pt either way; Video-MME +4 pt when placed first, post hoc, unadjusted). Swapping the answering model gives the largest contrast on MUSIC-AVQA (+15.1 pt), but the same audio-visual expert with its soundtrack silenced keeps 92% of it: mostly a model swap. |
 
+### Audit your own comparison
+
+Before crediting a gain to a new selector, retrieval step, prompt or router:
+
+1. Change one decision, and list what else still differs.
+2. Use a paired test on the full item set (exact McNemar and a paired interval).
+3. Know the smallest effect your item count can detect (8–10 pt at `n=200` here).
+4. To claim "no difference", test equivalence; a non-significant p-value is not enough.
+5. Check that each arm really ran its intervention (count injected items, confirm each tool ran).
+6. Separate a better model from a better mechanism (same model, mechanism removed).
+
+The full checklist, with the paper's example for each step and the function that implements it, is in [`docs/AUDIT_PROTOCOL.md`](docs/AUDIT_PROTOCOL.md).
+
 ### The audit at a glance
 
 <p align="center"><img src="figures/fig1_mainidea.png" width="560" alt="Three obstacles to long-video QA claims"></p>

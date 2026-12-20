@@ -30,7 +30,7 @@ Draw many random subsets of the size you plan to report and count how often the 
 
 Log, per arm and per item, whether the intervention happened.
 
-- Number of items that received injected text, and its length. The paper's anomaly-domain "+ASR" arms injected nothing: no transcript existed, the injected length was zero for all 400 questions, and there were 0 discordant pairs against the plain cascade.
+- Number of items that received injected text, and its length. The paper's anomaly-domain "+ASR" arms injected nothing: no transcript existed, the injected length was zero for all 400 questions, and there were 0 discordant pairs against the plain cascade. Their +4.0 and +3.5 pt over uniform were therefore the cascade's frame-selection effect, not ASR.
 - Whether every planned tool ran. A shot-boundary proposer was skipped because its package was not installed, and nothing failed. The router now warns.
 - Whether an LLM planner executed the plan it wrote (it swapped aligners in 113 of 200 plans).
 
@@ -42,7 +42,7 @@ Where injected text sits in the prompt changes the result. Fix one layout and, i
 
 ## 8. Separate the model from the mechanism
 
-When an arm also swaps the model, run the same model with the mechanism removed. In the paper, the audio-visual expert raised accuracy by +15.1 pt over an audio-blind model; the same expert with the soundtrack replaced by silence kept 92% of that gain. A mismatched soundtrack gives a third reference point.
+When an arm also swaps the model, run the same model with the mechanism removed. In the paper, routing MUSIC-AVQA questions to an audio-visual expert (VideoLLaMA2-AV) raised accuracy by +15.1 pt over an audio-blind model (Qwen2-VL-7B). The same expert with the soundtrack replaced by silence kept 92% of that gain, so only about 1.3 pt is attributable to audio. A mismatched soundtrack is a useful third arm: it scored 3.4 pt below silence, which shows the expert does use audio even though most of the gain comes with the model.
 
 ## 9. Use a fair baseline
 
