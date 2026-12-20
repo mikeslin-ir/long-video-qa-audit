@@ -104,7 +104,7 @@ This checklist is a living document. If a check is missing, unclear, or wrong fo
 
 ## How to cite
 
-Please cite the paper and give the checklist version you used, for example "VideoRouteAudit Checklist v1.0.1".
+Please cite the paper ([arXiv:2611.07329](https://arxiv.org/abs/2611.07329)) and give the checklist version you used, for example "VideoRouteAudit Checklist v1.0.1".
 
 ```bibtex
 @inproceedings{lin2027longvideoaudit,

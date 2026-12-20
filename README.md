@@ -5,7 +5,7 @@ A controlled audit of *frame selection*, *evidence injection*, and *expert routi
 
 **Shih-Yao Lin · Independent Researcher · WACV 2027**
 
-To cite this work, see [Citation](#citation).
+[Paper (arXiv:2611.07329)](https://arxiv.org/abs/2611.07329) · [VideoRouteAudit Checklist](CHECKLIST.md) · [Citation](#citation)
 
 This repository is the code release for **VideoRouteAudit**, a controlled audit
 protocol and harness, **not** a leaderboard method. Everything here exists to make one kind of comparison
